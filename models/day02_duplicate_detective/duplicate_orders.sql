@@ -2,18 +2,16 @@ with source as
 (
     select * from {{ ref('raw_orders_dupes') }}
 ),
-orders_numbered as
-(
-    select
-        *,
-        row_number() over (partition by order_id order by received_at asc) as rn
-    from source
-),
 dupe_orders as
 (
-    select * exclude rn
-    from orders_numbered
-    where rn != 1
+    select
+        order_id,
+        count(*) as duplicate_count,
+        min(received_at) as first_received,
+        max(received_at) as last_received
+    from source
+    group by order_id
+    having count(*) > 1
 )
 select *
 from dupe_orders

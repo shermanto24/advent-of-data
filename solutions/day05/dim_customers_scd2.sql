@@ -7,6 +7,6 @@ with history as (
 select
     customer_id, name, city, tier,
     effective_date as valid_from,
-    dateadd('day', -1, next_effective) as valid_to,
+    next_effective - interval 1 day as valid_to,
     next_effective is null as is_current
 from history
